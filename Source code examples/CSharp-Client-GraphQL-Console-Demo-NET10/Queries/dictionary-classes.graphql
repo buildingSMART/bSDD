@@ -1,0 +1,13 @@
+# Run with: --query-file Queries/dictionary-classes.graphql --variables "{\"uri\":\"https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3\",\"searchText\":\"door\"}"
+query ($uri: String!, $searchText: String) {
+  dictionary(uri: $uri) {
+    name
+    version
+    status
+    classSearch(searchText: $searchText) {
+      code
+      name
+      uri
+    }
+  }
+}

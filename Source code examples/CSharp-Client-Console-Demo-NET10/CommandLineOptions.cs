@@ -36,6 +36,11 @@ public class CommandLineOptions
     public string? DownloadDictionaryUri { get; private set; }
 
     /// <summary>
+    /// Language code (e.g. "nl-NL") sent in the Accept-Language header when downloading a dictionary
+    /// </summary>
+    public string? LanguageCode { get; private set; }
+
+    /// <summary>
     /// Code of the organization to upload for
     /// </summary>
     public string? OrganizationCode { get; private set; }
@@ -113,6 +118,14 @@ public class CommandLineOptions
                     }
                     options.DownloadDictionaryUri = downloadDictionaryUri;
                     break;
+                case "--language":
+                case "-l":
+                    if (!TryGetValue(args, ref i, out var languageCode, out error))
+                    {
+                        return false;
+                    }
+                    options.LanguageCode = languageCode;
+                    break;
                 case "--validate-only":
                     options.ValidateOnly = true;
                     break;
@@ -178,6 +191,7 @@ public class CommandLineOptions
                  --organization <code>       Code of the organization to upload for (required, unless --download-dictionary is used)
                  --file <path>               Import file to upload. Default: the first *.json file in the current directory
                  --download-dictionary <uri> Download the dictionary with this uri instead of uploading an import file
+                 --language <code>           Language code (e.g. nl-NL) for the download, sent in the Accept-Language header
                  --policy <policy>           Policy for the client credentials flow. Default: B2C_1A_CLIENTCREDENTIALSFLOW
                  --validate-only             Only validate the file, do not import it
                  --no-test                   Upload as real data instead of test data
