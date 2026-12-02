@@ -12,6 +12,51 @@ A new version will only be created if it 'breaks' the current version. For examp
 
 If there is a new version of an API the previous version will be supported for at least 6 months after releasing the new version. 
 
+## Upcoming release (available on the test environment)
+
+New API methods:
+ * api/Dictionary/v2 (HTTPPUT): update the status of a dictionary version. Replaces api/Dictionary/v1/{organizationCode}/{code}/{version} (HTTPPUT)
+    - `organizationCode`, `code` and `version` are now query parameters instead of path segments
+    - Allowed status transitions: Preview → Active, Active → Inactive and Inactive → Active
+ * api/Dictionary/v2 (HTTPDELETE): delete a dictionary version. Replaces api/Dictionary/v1/{organizationCode}/{code}/{version} (HTTPDELETE)
+ * api/Dictionary/v2/all-versions (HTTPDELETE): delete all versions of a dictionary. Replaces api/Dictionary/v1/{organizationCode}/{code} (HTTPDELETE)
+ * api/Language/Used/v1: get the list of languages used by the dictionaries (as default language or as translation)
+
+Changed API methods:
+ * api/Class/v1:
+    - Output fields `isDeprecated` and `isIfcPredefinedType` added to the class
+    - Output fields `ifcDataType` and `arePropertyValues` added to the class properties
+    - Output fields `uid` and `propertyValueUri` added to the allowed values of the class properties
+ * api/Class/Properties/v1:
+    - Output fields `ifcDataType`, `arePropertyValues` and `sortNumber` added to the class properties
+    - Output fields `uid` and `propertyValueUri` added to the allowed values
+ * api/Property/v5:
+    - Output fields `ifcDataType` and `isDeprecated` added
+    - Output field `uid` added to the allowed values
+ * api/Dictionary/v1, api/Dictionary/v1/Classes and api/Dictionary/v1/Properties:
+    - Output field `description` added
+ * api/DictionaryDownload/bsdd/v1:
+    - Option `LanguageCode` added: download the dictionary with all texts in the requested language (if available)
+ * api/TextSearch/v2:
+    - Option `languageCode` added: return the results in the requested language (does not affect the search itself)
+ * api/UploadImportFile/v2:
+    - Accepts a zip file (extension .zip, max 50 MB) containing exactly one bSDD import json file (max 200 MB). The maximum size of a json file is 100 MB
+ * Secured APIs (upload, download, update/delete dictionary) also support machine to machine authentication (OAuth2 client credentials flow), see [bSDD API](bSDD%20API.md#machine-to-machine-authentication)
+
+Obsolete API methods (will be removed in a future release):
+ * api/Dictionary/v1/{organizationCode}/{code}/{version} (HTTPPUT and HTTPDELETE): use api/Dictionary/v2
+ * api/Dictionary/v1/{organizationCode}/{code} (HTTPDELETE): use api/Dictionary/v2/all-versions
+
+Import model changes:
+ * New `ModelVersion` "3.0". "2.0" is still supported, but an upload gives a warning to update to "3.0". See [bSDD JSON import model](bSDD%20JSON%20import%20model.md)
+ * New fields: `Dictionary.DictionaryDescription` (translatable), `Property.IfcDataType` (required for ModelVersion "3.0"), `Class.IsIfcPredefinedType`, `IsDeprecated` (Class and Property), `AllowedValue.Uid`, `ClassRelation.RelatedClassCode` and `PropertyRelation.RelatedPropertyCode`
+ * `OwnedUri` is optional for `ClassProperty`, `ClassRelation`, `PropertyRelation` and `AllowedValue`, also if the dictionary uses its own URIs. If not supplied, bSDD generates one
+ * Owned URIs may use a hash (`#`) as separator after the dictionary URI
+ * New `DataType` values: `Binary`, `Date`, `DateTime` and `Duration`
+ * If no `AllowedValues` are specified for a `ClassProperty`, the allowed values of the `Property` are copied
+ * Max length of `AllowedValue.Code` increased from 50 to 100 characters
+ * An import file without any `Class` is allowed
+
 ## 2025-09-17
 
 New API methods:
@@ -24,9 +69,20 @@ New API methods:
 
 ## 2025-06-27
 
+New API methods:
+ * api/Property/v5: replaces api/Property/v4
+    - The list of classes using the property (`propertyClasses`) is not returned anymore, use api/Property/Classes/v1 (paginated) instead
+ * api/UriRedirection/v1: get the list of URI redirections
+
 Changed API methods:
  * api/Dictionary/v1/Classes:
     - Option "RelatedIfcEntities" added. You can specify multiple related IFC entities
+ * api/Dictionary/v1, api/Dictionary/v1/Classes and api/Dictionary/v1/Properties:
+    - Output field `isPrivate` added
+
+Obsolete API methods (will be removed in a future release):
+ * api/Property/v4: use api/Property/v5
+ * api/TextSearch/v1: use api/TextSearch/v2
 
 Removed the following obsolete API methods:
   * api/Classification/v3
@@ -35,7 +91,18 @@ Removed the following obsolete API methods:
   * api/Domain/v2/Classifications
   * api/Domain/v3
   * api/Domain/v3/Classifications
+  * api/Domain/v3/{organizationCode}/{code}/{version} (HTTPPUT and HTTPDELETE)
+  * api/Domain/v3/{organizationCode}/{code} (HTTPDELETE)
+  * api/Material/v1
+  * api/Material/v2
+  * api/Material/SearchOpen/preview
+  * api/Property/v2
+  * api/Property/v3
+  * api/PropertyValue/v1
+  * api/SearchList/v2
+  * api/SearchListOpen/v2
   * api/TextSearchListOpen/v5
+  * api/TextSearchListOpen/v6
 
 ## 2024-09-23
 
@@ -70,7 +137,7 @@ Changed API methods:
 
 - On uploading a dictionary user can now indicate that it is for testing purposes.
 
-Changend APIs:
+Changed APIs:
  * api/Class/v1: 
     - Option IncludeReverseRelations added
  * api/Dictionary/v1: 

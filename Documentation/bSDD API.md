@@ -1,13 +1,49 @@
 ## The bSDD API
 The bSDD API offers methods to retrieve `Class` and `Property` information of many dictionaries (standards) like IFC and ETIM. An example flow is:
 * User opens screen to search for a Class and its Properties
-* After opening screen the app calls the “Dictionary”-method of the API to retrieve a list of available Dictionaries. This list can then be presented to the user to make a selection.
+* After opening screen the app calls the “Dictionary”-method of the API (`api/Dictionary/v1`) to retrieve a list of available Dictionaries. This list can then be presented to the user to make a selection.
 * The user selects a Dictionary and enters some text to find the required Class
-* The user presses Search, and the app sends the request to the bSDD API (“SearchList”-method)
+* The user presses Search, and the app sends the request to the bSDD API (“SearchInDictionary”-method, `api/SearchInDictionary/v1`, or “Class Search”-method, `api/Class/Search/v1`)
 * The result is a list of Classes
 * The user can pick the one needed
-* The app sends a request for Class details and Properties to the bSDD API (“Class”-method)
+* The app sends a request for Class details and Properties to the bSDD API (“Class”-method, `api/Class/v1`; for large classes use `api/Class/Properties/v1` to get the properties paginated)
 * The API returns Class details and Properties, which the app shows to the user
+
+Overview of the most used (non-secured) API methods:
+
+| API method | Purpose |
+|--|--|
+| `api/Dictionary/v1` | List of dictionaries |
+| `api/Dictionary/Popular/v1` | Short list of most popular dictionaries |
+| `api/Dictionary/v1/Classes` | Classes of a dictionary (paginated) |
+| `api/Dictionary/v1/Properties` | Properties of a dictionary (paginated) |
+| `api/Class/v1` | Class details |
+| `api/Class/Properties/v1` | Properties of a class (paginated) |
+| `api/Class/Relations/v1` | Relations or reverse relations of a class (paginated) |
+| `api/Class/Search/v1` | Search classes using free text |
+| `api/Property/v5` | Property details |
+| `api/Property/Classes/v1` | Classes using a property (paginated) |
+| `api/Property/Relations/v1` | Relations or reverse relations of a property (paginated) |
+| `api/PropertyValue/v2` | Details of an allowed value of a property |
+| `api/SearchInDictionary/v1` | Search classes within a dictionary |
+| `api/TextSearch/v2` | Search classes and/or properties using free text |
+| `api/Country/v1`, `api/Language/v1`, `api/Language/Used/v1`, `api/Unit/v1`, `api/ReferenceDocument/v1` | Reference lists |
+
+Secured API methods (login required):
+
+| API method | Purpose |
+|--|--|
+| `api/DictionaryDownload/bsdd/v1` | Download a full dictionary as bSDD import json file, optionally in another language |
+| `api/DictionaryDownload/sketchup/v2` | Download a dictionary in SketchUp format |
+| `api/UploadImportFile/v2` | Upload a dictionary (json or zip file) |
+| `api/Dictionary/v2` (PUT, DELETE), `api/Dictionary/v2/all-versions` (DELETE) | Change the status of, or delete, a dictionary |
+| `api/Organization/v1/{organizationCode}/{dictionaryCode}/PrivateAccess` | Manage access to a private dictionary |
+
+### Languages
+Most API methods return the texts in the default language of the dictionary. Use the `languageCode` option (or, for some methods, the HTTP header "Accept-Language") to request the texts in another language. If a text is not available in the requested language, it is returned in the default language of the dictionary. Use `api/Language/Used/v1` to get the list of languages that are used by the dictionaries.
+
+### RDF
+`api/Class/v1` and `api/Property/v5` can also return data in RDF format, see [RDF](RDF.md).
 
 A typical use case is demonstrated in SketchUp. A video of the SketchUp use-case and bSDD plugin is available at https://vimeo.com/446417661/ff8b6605d3
 
@@ -72,7 +108,7 @@ At this moment, you need to authenticate only a few methods. This might change.
 
 If you’re developing a Javascript, Java, Angular, React, Python, or .NET application, connecting with the buildingSMART Data Dictionary API is easiest if you use the Microsoft Authentication Library (MSAL).
 See [Active directory B2C code samples](https://docs.microsoft.com/en-us/azure/active-directory-b2c/code-samples) for ready-to-use examples on how to use the MSAL. You can find the bSDD API-specific settings in one of the next sections of this document. Make sure you have the settings in an easy-to-update settings file. 
-You can find the code for a small .NET console application that accesses the bSDD API (authenticated) in this repository: [.NET console example](../Source%20code%20examples/CSharp-Client-Console-Demo/).
+You can find the code for a small .NET console application that accesses the bSDD API (authenticated, both as a user and machine to machine) in this repository: [.NET 10 console example](../Source%20code%20examples/CSharp-Client-Console-Demo-NET10/). For GraphQL, see the [.NET 10 GraphQL console example](../Source%20code%20examples/CSharp-Client-GraphQL-Console-Demo-NET10/).
 
 React:  https://docs.microsoft.com/en-us/azure/active-directory/develop/tutorial-v2-react
         https://github.com/Azure-Samples/ms-identity-javascript-react-tutorial/blob/main/1-Authentication/2-sign-in-b2c/README.md
@@ -90,7 +126,7 @@ The user will be registered in the buildingSMART Azure B2C Active Directory.
 Currently there’s no further authorization required to be able to use the API.
 
 ### Settings
-These are the settings you can use for demonstration purposes for a Dekstop client app :
+These are the settings you can use for demonstration purposes for a Desktop client app :
 * Tenant: "buildingsmartservices.onmicrosoft.com"
 * AzureAdB2Chostname: "authentication.buildingsmart.org"
 * ClientId: "4aba821f-d4ff-498b-a462-c2837dbbba70"
@@ -112,6 +148,27 @@ For using the official release, you should use the settings as above except:
 
 
 If you are developing a Web App that’s going to use the bSDD API, let us know ([CONTACT FORM](https://share.hsforms.com/1RtgbtGyIQpCd7Cdwt2l67A2wx5h)). The RedirectURI needs to be configured in Azure AD.
+
+### Scopes
+| Scope | Needed for |
+|--|--|
+| `read` | Accessing the secured APIs, e.g. uploading or downloading a dictionary and accessing private dictionaries |
+| `manage.dictionaries` | Changing the status of, or deleting, a dictionary via `api/Dictionary/v2` |
+
+### Machine to machine authentication
+If your application needs to call the secured APIs without a user signing in (for example an automated upload from your own system), you can use the OAuth2 client credentials flow:
+
+1. Ask bSDD support ([CONTACT FORM](https://share.hsforms.com/1RtgbtGyIQpCd7Cdwt2l67A2wx5h)) for an app registration with a secret and the application permissions your integration needs:
+   * `read.all`: upload and download dictionaries, access private dictionaries
+   * `manage.dictionaries.all`: also change the status of, or delete, a dictionary
+2. Ask bSDD support to register the client ID of that app registration as a user of your organization, with the right to upload. Because an application does not have a mailbox, you can add e-mail addresses to receive the import results.
+3. Request a token using:
+   * Token endpoint: https://authentication.buildingsmart.org/buildingsmartservices.onmicrosoft.com/B2C_1A_CLIENTCREDENTIALSFLOW/oauth2/v2.0/token
+   * Scope: "https://buildingsmartservices.onmicrosoft.com/bsddapi/.default"
+
+As there is no e-mail address in an application token, the API checks whether the client ID of your app registration is registered as a user of the organization. The machine to machine flow gives access to the bSDD API, not to the Management APIs.
+
+See the [.NET 10 console example](../Source%20code%20examples/CSharp-Client-Console-Demo-NET10/) for a working example.
 
 ### Additional information
 Language-independent description of the authorization flow: [Authorization code flow](https://docs.microsoft.com/en-us/azure/active-directory-b2c/authorization-code-flow)

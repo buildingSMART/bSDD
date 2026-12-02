@@ -23,7 +23,7 @@ To upload, please register your organisation at [bSDD Manage](https://manage.bsd
 * [bSDD project page](https://www.buildingsmart.org/users/services/buildingsmart-data-dictionary/)
 * [bSDD Search page](https://search.bsdd.buildingsmart.org/)
 * [bSDD Manage portal](https://manage.bsdd.buildingsmart.org/)
-* [bSDD API Swagger page]()
+* [bSDD API Swagger page](https://app.swaggerhub.com/apis/buildingSMART/Dictionaries/v1)
 * [bSDD updates forum](https://forums.buildingsmart.org/t/bsdd-tech-updates/4889)
 * [bSDD data structure](/Documentation/bSDD%20JSON%20import%20model.md)
 * [bSDD JSON template](/Model/Import%20Model/bsdd-import-model.json) / [bSDD Excel template](/Model/Import%20Model/spreadsheet-import)
