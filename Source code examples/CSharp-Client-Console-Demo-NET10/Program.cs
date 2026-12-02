@@ -78,8 +78,9 @@ static async Task<int> RunMachineToMachineDemoAsync(CommandLineOptions options)
 
     if (!string.IsNullOrEmpty(options.DownloadDictionaryUri))
     {
-        Console.WriteLine($"Downloading dictionary '{options.DownloadDictionaryUri}'...");
-        var downloadOk = await apiClient.DownloadDictionaryAsync(options.DownloadDictionaryUri, Directory.GetCurrentDirectory());
+        var languageText = string.IsNullOrWhiteSpace(options.LanguageCode) ? string.Empty : $" in language '{options.LanguageCode}'";
+        Console.WriteLine($"Downloading dictionary '{options.DownloadDictionaryUri}'{languageText}...");
+        var downloadOk = await apiClient.DownloadDictionaryAsync(options.DownloadDictionaryUri, Directory.GetCurrentDirectory(), options.LanguageCode);
         return downloadOk ? 0 : 1;
     }
 

@@ -92,9 +92,14 @@ public class BsddApiClient(string accessToken)
     /// <summary>
     /// Downloads a dictionary as a bSDD import file, see https://api.bsdd.buildingsmart.org/swagger
     /// </summary>
-    public async Task<bool> DownloadDictionaryAsync(string dictionaryUri, string outputDirectory, CancellationToken cancellationToken = default)
+    public async Task<bool> DownloadDictionaryAsync(string dictionaryUri, string outputDirectory, string? languageCode = null, CancellationToken cancellationToken = default)
     {
         var downloadUrl = $"{baseUrl}/api/DictionaryDownload/bsdd/v1?DictionaryUri=" + WebUtility.UrlEncode(dictionaryUri);
+        if (!string.IsNullOrWhiteSpace(languageCode))
+        {
+            // Request the dictionary in this language
+            downloadUrl += "&LanguageCode=" + WebUtility.UrlEncode(languageCode);
+        }
 
         using var downloadRequest = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
         downloadRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
