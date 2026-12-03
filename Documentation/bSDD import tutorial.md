@@ -10,7 +10,9 @@ Go to [the bSDD Manage portal](https://manage.bsdd.buildingsmart.org/). If you d
 
 Each data dictionary in bSDD is published on behalf of a registered organisation. If this is the first time you are uploading, you need to register your organisation in the bSDD. Go to: https://manage.bsdd.buildingsmart.org/my-organization and use `REGISTER NEW ORGANISATION`.
 
-Initially, newly registered organisations are placed in quarantine. They can create and publish dictionaries, and these dictionaries are visible to the public. However, dictionaries published by organisations in quarantine can only have the status Preview - they cannot be changed to Active. The bSDD team will review newly registered organisations. Once an organisation has been verified, we will enable full publishing functionality. If we need additional information or have questions about a registration, we will contact the organisation directly. If an organisation does not pass the review, we reserve the right to remove its published content from bSDD.
+Initially, newly registered organisations are placed in quarantine. They can create and publish dictionaries, and these dictionaries are visible to the public. However, dictionaries published by organisations in quarantine can only have the status Preview - they cannot be changed to Active. The bSDD team will review newly registered organisations. Once an organisation has been verified, we will enable full publishing functionality. You will be informed by e-mail about the outcome of the review. If we need additional information or have questions about a registration, we will contact the organisation directly. If an organisation does not pass the review, we reserve the right to remove its published content from bSDD.
+
+> __Note:__ The number of organisations a user can register within a week is limited.
 
 > Do you want to only experiment with bSDD without registering your organisation? We can add you to the DEMO organisation. For this and other requests, contact us: [CONTACT FORM](https://share.hsforms.com/1RtgbtGyIQpCd7Cdwt2l67A2wx5h).
 
@@ -46,7 +48,7 @@ Go back to the [the bSDD Manage portal](https://manage.bsdd.buildingsmart.org/).
 
 Go to the Dictionaries tab and select your organisation. If you belong to only one organisation, it will appear immediately on the list.
 
-Using the "Select file" button, load your dictionary JSON file.
+Using the "Select file" button, load your dictionary JSON file. The maximum size of a JSON file is 100 MB. For larger dictionaries, you can upload a zip file (max 50 MB) containing exactly one JSON file (max 200 MB).
 
 <img src="https://raw.githubusercontent.com/buildingSMART/bSDD/refs/heads/master/Documentation/graphics/bSDD%20management%20portal.png" alt="bSDD manage" style="width: 800px" />
 
@@ -56,7 +58,7 @@ The `Test dictionary` checkbox is recommended if you are only experimenting with
 
 > __Warning:__ Uploading a new file with the same version number as already existing will replace the content (only if status is `Preview`, as all other content is immutable - [read more below](#the-lifecycle-of-a-dictionary)).
 
-Once the file has been imported, you will receive a more detailed import report by email. It might take up to 15 minutes. If the import routine spots any errors, you will see them listed in the email.
+Once the file has been imported, you will receive a more detailed import report by email. It might take up to 15 minutes. If the import routine spots any errors, you will see them listed in the email. Large files (15 MB or more) are validated in the background; the validation results are also sent by email.
 
 > __Warning:__ Uploading will make the content publicly available. Do not publish anything that you don't want to share with the general public, or you don't have sufficient permission. 
 
@@ -77,6 +79,8 @@ Similar to publishing for the first time, you can also upload a new dictionary v
 <h3 id="dictionary-status">Changing the dictionary status</h3>
 
 As soon as you have at least one version of a dictionary uploaded, you will see a row in the table with the name, version number and other properties of each version. By clicking `action`, you can **download** the JSON file to your computer, **change the status** to `Active`, or **delete** the version (both options are only available if the status is `Preview`).
+
+Logged-in users can also download a dictionary from [the bSDD Search page](https://search.bsdd.buildingsmart.org/), in bSDD JSON format (optionally in one of the available languages) or in SketchUp format. Via the API, use `api/DictionaryDownload/bsdd/v1` (with the optional `LanguageCode` option).
 
 If this option is enabled, the user can change the dictionary to a private one and specify a list of users with access to such content. Private dictionaries are a paid option. You can read more about it here: [Private dictionaries](https://technical.buildingsmart.org/services/bsdd/private-dictionaries/).
 

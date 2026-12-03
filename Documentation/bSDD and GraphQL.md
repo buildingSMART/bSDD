@@ -10,7 +10,13 @@ We've applied several changes in naming:
 4. "IncludeChilds" --> "IncludeChildren"
 
 To be consistent, names in our GraphQL API have also been changed.
-But we do support the old naming until at least April 2024.
+The old queries `domain`, `domains` and `classification` have been removed. The field `namespaceUri` is deprecated, use `uri` instead.
+
+## Recent additions
+- `class`: fields `isDeprecated` and `isIfcPredefinedType`
+- `property`: fields `ifcDataType` and `isDeprecated`
+- class `properties`: fields `ifcDataType` and `arePropertyValues` (true if the allowed values have been copied from the property)
+- `allowedValues`: field `uid`; allowed values of class properties also have `propertyValueUri` (only filled if copied from the property)
 
 ## Short intro on GraphQL
 
@@ -151,7 +157,7 @@ query ($dictionaryUri: String!, $uri: String!) {
     uri
     class(uri: $uri, includeChildren: true) {
       activationDateUtc
-      childs {
+      children {
         name
         uri
       }
