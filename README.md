@@ -1,5 +1,3 @@
-[![Official repository by buildingSMART International](https://img.shields.io/badge/buildingSMART-Official%20Repository-orange.svg)](https://www.buildingsmart.org/)
-
 <img src="Documentation/graphics/bSDD_logo.png"
      alt="bSDD logo"
      style="width: 200px" />
